@@ -1649,6 +1649,51 @@ th.col-vin {
 @media(max-width:520px){.confirmar-anulacion-datos{grid-template-columns:1fr}.confirmar-anulacion-acciones{flex-direction:column-reverse}.confirmar-anulacion-acciones .btn{width:100%;}}
 </style>
 
+
+<style>
+/* Importación de Excel en Regularizar registros */
+.regularizar-import-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px;}
+.regularizar-import-toolbar .btn{min-width:175px;}
+.importar-excel-panel{display:none;margin:14px 0 18px;padding:18px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fbff;}
+.importar-excel-panel.activo{display:block;}
+.importar-excel-cabecera{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+.importar-excel-cabecera h3{margin:0 0 5px;color:#172554;}
+.importar-excel-ayuda{margin:0;color:#475569;font-size:13px;line-height:1.5;}
+.importar-excel-archivo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;padding:13px;border:1px dashed #93c5fd;border-radius:9px;background:#fff;}
+.importar-excel-archivo input{max-width:100%;}
+.importar-excel-mapeo{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;margin:14px 0;padding:13px;border:1px solid #dbeafe;border-radius:9px;background:#fff;}
+.importar-excel-mapeo .form-group{min-width:0;}
+.importar-excel-mapeo label{font-size:12px;margin-bottom:5px;}
+.importar-excel-mapeo select{font-size:13px;padding:8px;}
+.importar-excel-resumen{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;}
+.importar-excel-resumen span{padding:7px 10px;border:1px solid #dbe3ee;border-radius:8px;background:#fff;font-size:12px;font-weight:700;color:#334155;}
+.importar-excel-tabla-wrap{max-width:100%;overflow:auto;border:1px solid #dbe3ee;border-radius:9px;background:#fff;}
+.importar-excel-tabla{width:100%;min-width:1320px;border-collapse:collapse;font-size:12px;}
+.importar-excel-tabla th{position:sticky;top:0;z-index:2;background:#eaf1fb;color:#1e293b;white-space:nowrap;}
+.importar-excel-tabla th,.importar-excel-tabla td{padding:8px;border-bottom:1px solid #e5e7eb;vertical-align:top;}
+.importar-excel-tabla input:not([type=checkbox]),.importar-excel-tabla select{min-width:105px;padding:7px;font-size:12px;}
+.importar-excel-tabla .importar-col-fecha input{min-width:135px;}
+.importar-excel-tabla .importar-col-marca select{min-width:140px;}
+.importar-excel-tabla .importar-col-servicios{min-width:230px;}
+.importar-servicio-fila{display:flex;align-items:center;gap:5px;margin-bottom:5px;}
+.importar-servicio-fila select{flex:1;min-width:0!important;}
+.importar-servicio-fila button{flex:0 0 27px;width:27px;height:29px;border:1px solid #fecaca;border-radius:6px;background:#fff1f2;color:#b91c1c;font-weight:700;cursor:pointer;}
+.importar-servicios-acciones{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.importar-servicios-acciones button{padding:5px 8px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;cursor:pointer;}
+.importar-fila-alertas{min-width:210px;line-height:1.4;}
+.importar-alerta{display:block;margin:2px 0;padding:5px 7px;border-radius:6px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;}
+.importar-error{display:block;margin:2px 0;padding:5px 7px;border-radius:6px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;}
+.importar-ok{display:block;margin:2px 0;padding:5px 7px;border-radius:6px;background:#ecfdf5;color:#166534;border:1px solid #bbf7d0;}
+.importar-excel-acciones{display:flex;justify-content:flex-end;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px;}
+.importar-excel-estado{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;}
+.importar-excel-estado.info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;}
+.importar-excel-estado.error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}
+.importar-excel-estado.success{background:#ecfdf5;border:1px solid #bbf7d0;color:#166534;}
+.importar-excel-estado.warning{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;}
+@media(max-width:900px){.importar-excel-mapeo{grid-template-columns:repeat(2,minmax(130px,1fr));}}
+@media(max-width:520px){.importar-excel-mapeo{grid-template-columns:1fr;}.regularizar-import-toolbar .btn{width:100%;}}
+</style>
+
 </head>
 
 <body>
@@ -2730,6 +2775,28 @@ onclick="buscarRegistroPasado()">
 
 </button>
 
+</div>
+
+<div class="regularizar-import-toolbar">
+  <button type="button" class="btn btn-primary" onclick="abrirPanelImportarExcel()">📥 Importar desde Excel</button>
+  <button type="button" class="btn btn-secondary" onclick="descargarPlantillaImportacionWankamotors()">⬇️ Descargar plantilla</button>
+</div>
+
+<div id="panelImportarExcelRegularizacion" class="importar-excel-panel">
+  <div class="importar-excel-cabecera">
+    <div>
+      <h3>📊 Importar regularizaciones desde Excel</h3>
+      <p class="importar-excel-ayuda">Sube un archivo .xlsx, .xls o .csv. El sistema reconocerá fecha, marca, placa/VIN, OT y servicios; después podrás revisar y corregir cada fila antes de guardar. Separa varios servicios con punto y coma (;).</p>
+    </div>
+    <button type="button" class="btn btn-secondary" onclick="cerrarPanelImportarExcel()">Cerrar</button>
+  </div>
+  <div class="importar-excel-archivo">
+    <label for="archivoImportarExcelRegularizacion">Archivo Excel:</label>
+    <input id="archivoImportarExcelRegularizacion" type="file" accept=".xlsx,.xls,.csv" onchange="leerArchivoImportacionWankamotors(this.files && this.files[0])">
+  </div>
+  <div id="estadoImportarExcelRegularizacion" aria-live="polite"></div>
+  <div id="mapeoImportarExcelRegularizacion" style="display:none;"></div>
+  <div id="previsualizacionImportarExcelRegularizacion"></div>
 </div>
 
 <div class="filtros-pasados-toggle-wrap">
@@ -4868,6 +4935,677 @@ async function verificarDuplicadosAntesDeRegistrar(datos){
   }
 }
 
+
+
+/* =====================================================
+   IMPORTAR REGULARIZACIONES DESDE EXCEL
+===================================================== */
+let importacionWanka = {
+  archivoNombre: "",
+  filasCrudas: [],
+  encabezados: [],
+  filaEncabezado: 0,
+  mapeo: {},
+  filas: [],
+  registrosExistentes: [],
+  analizado: false,
+  guardando: false
+};
+
+const CAMPOS_IMPORTACION_WANKA = [
+  {id:"fecha", label:"Fecha de lavado *", aliases:["fecha de lavado","fecha lavado","fecha","fecha de ingreso","fecha ingreso","dia de lavado","fecha atencion","fecha servicio"]},
+  {id:"marca", label:"Marca *", aliases:["marca","marca del vehiculo","marca vehiculo","fabricante"]},
+  {id:"placa", label:"Placa", aliases:["placa","matricula","patente","numero de placa","nro placa"]},
+  {id:"vin", label:"VIN", aliases:["vin","numero vin","nro vin","numero de chasis","chasis","serie"]},
+  {id:"ot", label:"OT (opcional)", aliases:["ot","orden de trabajo","numero de ot","nro ot","orden trabajo"]},
+  {id:"servicios", label:"Servicio(s) *", aliases:["servicio","servicios","lavado","tipo de lavado","trabajo realizado","servicios realizados","tratamiento"]},
+  {id:"tipo", label:"Tipo (opcional)", aliases:["tipo","tipo de atencion","tipo de vehiculo","atencion"]},
+  {id:"observaciones", label:"Observaciones", aliases:["observacion","observaciones","comentarios","detalle"]}
+];
+
+function abrirPanelImportarExcel(){
+  const panel = document.getElementById("panelImportarExcelRegularizacion");
+  if(panel) panel.classList.add("activo");
+  const input = document.getElementById("archivoImportarExcelRegularizacion");
+  if(input) input.focus();
+}
+
+function cerrarPanelImportarExcel(){
+  const panel = document.getElementById("panelImportarExcelRegularizacion");
+  if(panel) panel.classList.remove("activo");
+}
+
+function mostrarEstadoImportacionWanka(mensaje, tipo){
+  const el = document.getElementById("estadoImportarExcelRegularizacion");
+  if(!el) return;
+  el.className = "importar-excel-estado " + (tipo || "info");
+  el.textContent = mensaje || "";
+  el.style.display = mensaje ? "block" : "none";
+}
+
+function normalizarEncabezadoImportacionWanka(valor){
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function detectarMapeoImportacionWanka(encabezados){
+  const resultado = {};
+  const normalizados = (encabezados || []).map(normalizarEncabezadoImportacionWanka);
+  CAMPOS_IMPORTACION_WANKA.forEach(function(campo){
+    const aliases = campo.aliases.map(normalizarEncabezadoImportacionWanka);
+    let indice = normalizados.findIndex(function(h){ return aliases.includes(h); });
+    if(indice < 0 && campo.id === "servicios"){
+      indice = normalizados.findIndex(function(h){ return /^(servicio|servicios|lavado)\d+$/.test(h); });
+    }
+    resultado[campo.id] = indice >= 0 ? String(indice) : "";
+  });
+  return resultado;
+}
+
+async function leerArchivoImportacionWankamotors(archivo){
+  if(!archivo) return;
+  if(typeof XLSX === "undefined"){
+    mostrarEstadoImportacionWanka("No se pudo cargar el lector de Excel. Verifica tu conexión a Internet y vuelve a intentarlo.", "error");
+    return;
+  }
+  const extension = String(archivo.name || "").toLowerCase().split(".").pop();
+  if(!["xlsx","xls","csv"].includes(extension)){
+    mostrarEstadoImportacionWanka("Formato no compatible. Selecciona un archivo .xlsx, .xls o .csv.", "error");
+    return;
+  }
+  try{
+    mostrarEstadoImportacionWanka("Leyendo el archivo y detectando sus columnas...", "info");
+    const buffer = await archivo.arrayBuffer();
+    const libro = XLSX.read(buffer, {type:"array", cellDates:true});
+    if(!libro.SheetNames || !libro.SheetNames.length) throw new Error("El archivo no contiene hojas.");
+    const hoja = libro.Sheets[libro.SheetNames[0]];
+    const matriz = XLSX.utils.sheet_to_json(hoja, {header:1, raw:true, defval:"", blankrows:false});
+    if(!matriz.length) throw new Error("La primera hoja está vacía.");
+
+    let mejorIndice = 0;
+    let mejorPuntaje = -1;
+    const limite = Math.min(matriz.length, 15);
+    for(let i=0;i<limite;i++){
+      const encabezadosPrueba = (matriz[i] || []).map(function(v){ return String(v || "").trim(); });
+      const map = detectarMapeoImportacionWanka(encabezadosPrueba);
+      const puntaje = Object.keys(map).filter(function(k){ return map[k] !== ""; }).length;
+      if(puntaje > mejorPuntaje){ mejorPuntaje = puntaje; mejorIndice = i; }
+    }
+
+    const encabezadosDetectados = mejorPuntaje >= 2;
+    const filaBase = encabezadosDetectados ? (matriz[mejorIndice] || []) : (matriz[0] || []);
+    const encabezados = filaBase.map(function(v,i){
+      const texto = encabezadosDetectados ? String(v === null || v === undefined ? "" : v).trim() : "";
+      return texto || ("Columna " + (i+1));
+    });
+    const filasOrigen = encabezadosDetectados ? matriz.slice(mejorIndice + 1) : matriz;
+    const filas = filasOrigen.filter(function(fila){
+      return Array.isArray(fila) && fila.some(function(v){ return String(v === null || v === undefined ? "" : v).trim() !== ""; });
+    });
+    if(!filas.length) throw new Error("No se encontraron filas de datos debajo de los encabezados.");
+
+    importacionWanka = {
+      archivoNombre: archivo.name,
+      filasCrudas: filas,
+      encabezados: encabezados,
+      filaEncabezado: mejorIndice,
+      mapeo: detectarMapeoImportacionWanka(encabezados),
+      filas: [],
+      registrosExistentes: [],
+      analizado: false,
+      guardando: false
+    };
+    renderizarMapeoImportacionWanka();
+    mostrarEstadoImportacionWanka("Archivo leído: " + archivo.name + ". Se detectaron " + filas.length + " fila(s). Revisa las columnas y pulsa «Analizar y previsualizar».", "success");
+  }catch(error){
+    console.error("Error leyendo Excel de regularización:", error);
+    mostrarEstadoImportacionWanka("No se pudo leer el archivo: " + error.message, "error");
+  }
+}
+
+function renderizarMapeoImportacionWanka(){
+  const contenedor = document.getElementById("mapeoImportarExcelRegularizacion");
+  if(!contenedor) return;
+  const campos = CAMPOS_IMPORTACION_WANKA.map(function(campo){
+    const opciones = ['<option value="">— No usar —</option>'].concat(importacionWanka.encabezados.map(function(h,i){
+      return '<option value="' + i + '" ' + (String(importacionWanka.mapeo[campo.id]) === String(i) ? 'selected' : '') + '>' + esc(h) + '</option>';
+    })).join("");
+    return '<div class="form-group"><label for="mapImportWanka_' + campo.id + '">' + campo.label + '</label><select id="mapImportWanka_' + campo.id + '">' + opciones + '</select></div>';
+  }).join("");
+  contenedor.style.display = "grid";
+  contenedor.className = "importar-excel-mapeo";
+  contenedor.innerHTML = campos + '<div style="grid-column:1/-1;color:#64748b;font-size:12px;align-self:end;">Puedes corregir la detección automática si los títulos de tu Excel son diferentes.</div><div style="grid-column:1/-1;"><button type="button" class="btn btn-primary" onclick="analizarPrevisualizacionImportacionWanka()">🔎 Analizar y previsualizar</button></div>';
+  document.getElementById("previsualizacionImportarExcelRegularizacion").innerHTML = "";
+}
+
+function leerFechaExcelImportacionWanka(valor){
+  if(valor === null || valor === undefined || valor === "") return "";
+  if(valor instanceof Date && !isNaN(valor.getTime())){
+    const y = valor.getFullYear();
+    const m = String(valor.getMonth()+1).padStart(2,"0");
+    const d = String(valor.getDate()).padStart(2,"0");
+    return y + "-" + m + "-" + d;
+  }
+  if(typeof valor === "number" && typeof XLSX !== "undefined"){
+    const partes = XLSX.SSF.parse_date_code(valor);
+    if(partes && partes.y && partes.m && partes.d){
+      return String(partes.y).padStart(4,"0") + "-" + String(partes.m).padStart(2,"0") + "-" + String(partes.d).padStart(2,"0");
+    }
+  }
+  const texto = String(valor).trim();
+  if(/^\d{5}(\.\d+)?$/.test(texto) && typeof XLSX !== "undefined"){
+    const serial = Number(texto);
+    if(serial > 20000 && serial < 80000){
+      const partesExcel = XLSX.SSF.parse_date_code(serial);
+      if(partesExcel && partesExcel.y && partesExcel.m && partesExcel.d){
+        return String(partesExcel.y).padStart(4,"0") + "-" + String(partesExcel.m).padStart(2,"0") + "-" + String(partesExcel.d).padStart(2,"0");
+      }
+    }
+  }
+  let m = texto.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if(m) return m[1] + "-" + String(m[2]).padStart(2,"0") + "-" + String(m[3]).padStart(2,"0");
+  m = texto.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+  if(m) return m[3] + "-" + String(m[2]).padStart(2,"0") + "-" + String(m[1]).padStart(2,"0");
+  const fecha = new Date(texto);
+  if(!isNaN(fecha.getTime())){
+    return fecha.getFullYear() + "-" + String(fecha.getMonth()+1).padStart(2,"0") + "-" + String(fecha.getDate()).padStart(2,"0");
+  }
+  return "";
+}
+
+function resolverServicioImportadoWanka(texto){
+  const buscado = normalizarTexto(texto);
+  if(!buscado) return null;
+  const exacto = serviciosWankamotors.find(function(s){ return normalizarTexto(s.nombre_servicio) === buscado; });
+  if(exacto) return exacto;
+
+  // Alias frecuentes: el nombre importado puede ser más corto que el del catálogo.
+  const alias = {
+    "BASICO":"LAVADOBASICO",
+    "LAVADOBASICO":"LAVADOBASICO",
+    "ENCERADO":"ENCERADO",
+    "SALON":"SALON",
+    "LAVADODESALON":"LAVADODESALON",
+    "UNDERCOUTING":"UNDERCOATING",
+    "UNDERCOATING":"UNDERCOATING",
+    "UNDERCOAT":"UNDERCOATING"
+  };
+  const clave = alias[buscado] || buscado;
+  let candidatos = serviciosWankamotors.filter(function(s){
+    const nombre = normalizarTexto(s.nombre_servicio);
+    return nombre === clave || nombre.includes(clave) || clave.includes(nombre);
+  });
+  if(candidatos.length === 1) return candidatos[0];
+
+  // Coincidencia por tokens, solo cuando conduce a un único servicio del catálogo.
+  const tokens = clave.match(/[A-Z0-9]{3,}/g) || [];
+  if(tokens.length){
+    candidatos = serviciosWankamotors.filter(function(s){
+      const nombre = normalizarTexto(s.nombre_servicio);
+      return tokens.every(function(t){ return nombre.includes(t); });
+    });
+    if(candidatos.length === 1) return candidatos[0];
+  }
+  return null;
+}
+
+function separarServiciosImportadosWanka(valor){
+  const texto = String(valor === null || valor === undefined ? "" : valor).trim();
+  if(!texto) return [];
+  // Primero se intenta el texto completo para respetar nombres del catálogo que incluyen "+".
+  if(resolverServicioImportadoWanka(texto)) return [texto];
+  return texto.split(/[;|,\n]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+}
+
+function obtenerValorMapeadoImportacionWanka(fila, campo){
+  const indice = importacionWanka.mapeo[campo];
+  if(indice === "" || indice === null || indice === undefined) return "";
+  return fila[Number(indice)] === null || fila[Number(indice)] === undefined ? "" : fila[Number(indice)];
+}
+
+function obtenerMarcaOpcionesImportacionWanka(){
+  const select = document.getElementById("pasadoMarca");
+  if(!select) return [];
+  return Array.from(select.options).filter(function(o){ return o.value; }).map(function(o){ return o.value; });
+}
+
+function crearFilaImportacionWanka(fila, indice){
+  const fechaRaw = obtenerValorMapeadoImportacionWanka(fila,"fecha");
+  const marcaRaw = String(obtenerValorMapeadoImportacionWanka(fila,"marca") || "").trim();
+  const placa = String(obtenerValorMapeadoImportacionWanka(fila,"placa") || "").trim().toUpperCase();
+  const vin = String(obtenerValorMapeadoImportacionWanka(fila,"vin") || "").trim().toUpperCase();
+  const ot = String(obtenerValorMapeadoImportacionWanka(fila,"ot") || "").trim().toUpperCase();
+  const tipoRaw = normalizarTexto(obtenerValorMapeadoImportacionWanka(fila,"tipo"));
+  const tipo = tipoRaw.includes("NUEVO") ? "Nuevo" : (tipoRaw.includes("TALLER") ? "Taller" : (vin && !placa ? "Nuevo" : "Taller"));
+  const serviciosRaw = String(obtenerValorMapeadoImportacionWanka(fila,"servicios") || "").trim();
+  const serviciosPartes = separarServiciosImportadosWanka(serviciosRaw);
+  const servicios = serviciosPartes.map(function(parte){
+    const match = resolverServicioImportadoWanka(parte);
+    return {id:match ? String(match.id) : "", textoOriginal:parte, nombre:match ? match.nombre_servicio : ""};
+  });
+  const conocidos = obtenerMarcaOpcionesImportacionWanka();
+  let marca = marcaRaw;
+  const marcaConocida = conocidos.find(function(x){ return normalizarTexto(x) === normalizarTexto(marcaRaw); });
+  if(marcaConocida) marca = marcaConocida;
+
+  return {
+    indice:indice,
+    incluir:true,
+    fecha:leerFechaExcelImportacionWanka(fechaRaw),
+    tipo:tipo,
+    ot:ot,
+    placa:placa,
+    vin:vin,
+    marca:marca,
+    marcaOriginal:marcaRaw,
+    servicios:servicios,
+    observaciones:String(obtenerValorMapeadoImportacionWanka(fila,"observaciones") || "").trim(),
+    alertas:[],
+    errores:[]
+  };
+}
+
+function serviciosNormalizadosFilaImportacionWanka(fila){
+  return (fila.servicios || []).filter(function(s){ return s.id; }).map(function(s){
+    const encontrado = serviciosWankamotors.find(function(x){ return String(x.id) === String(s.id); });
+    return normalizarTexto(encontrado ? encontrado.nombre_servicio : s.nombre);
+  }).filter(Boolean);
+}
+
+function serviciosNormalizadosRegistroExistenteWanka(registro){
+  const texto = String(registro && registro.servicio || "");
+  return serviciosWankamotors.filter(function(servicio){
+    return normalizarTexto(texto).includes(normalizarTexto(servicio.nombre_servicio));
+  }).map(function(servicio){ return normalizarTexto(servicio.nombre_servicio); });
+}
+
+function fechaRegistroExistenteImportacionWanka(registro){
+  return registro && registro.hora_inicio_lavado ? obtenerFechaHistorial(registro.hora_inicio_lavado) : "";
+}
+
+function identidadCoincideImportacionWanka(fila, registro){
+  const tipoRegistro = String(registro && registro.tipo || "");
+  if(fila.tipo === "Nuevo" && tipoRegistro === "Nuevo"){
+    const vinFila = normalizarValorInterno(fila.vin);
+    const vinReg = normalizarValorInterno(registro && registro.vin);
+    if(vinFila && vinReg && vinFila === vinReg) return "VIN";
+  }
+  if(fila.tipo === "Taller" && tipoRegistro === "Taller"){
+    const placaFila = normalizarValorInterno(fila.placa);
+    const placaReg = normalizarValorInterno(registro && registro.placa);
+    if(placaFila && placaReg && placaFila === placaReg) return "placa";
+  }
+  return "";
+}
+
+function obtenerAlertasDuplicidadImportacionWanka(fila, indice){
+  const alertas = [];
+  const existentes = importacionWanka.registrosExistentes || [];
+  const idsServicio = new Set(serviciosNormalizadosFilaImportacionWanka(fila));
+
+  // Se conserva primero la regla principal del sistema: OT exacta o mismo número principal.
+  if(fila.tipo === "Taller" && fila.ot){
+    const coincidenciasOT = analizarDuplicados(existentes, {ot:fila.ot});
+    coincidenciasOT.forEach(function(x){
+      const r = x.registro || {};
+      alertas.push((x.exacta ? "OT exacta" : "OT posiblemente relacionada") + ": " + (r.ot || "sin OT") + " · " + (r.placa || r.vin || "sin identificador"));
+    });
+  }
+
+  // Cuando el Excel no contiene OT, se marca solo si coinciden identificador + fecha + servicio.
+  // Una placa repetida por sí sola no es duplicado: un vehículo puede volver al taller.
+  if(fila.fecha && idsServicio.size){
+    existentes.forEach(function(r){
+      const identidad = identidadCoincideImportacionWanka(fila,r);
+      if(!identidad) return;
+      if(fechaRegistroExistenteImportacionWanka(r) !== fila.fecha) return;
+      const serviciosExistentes = serviciosNormalizadosRegistroExistenteWanka(r);
+      const solapan = serviciosExistentes.filter(function(nombre){ return idsServicio.has(nombre); });
+      if(solapan.length){
+        alertas.push("Posible duplicado: mismo " + identidad + ", fecha y servicio (registro " + String(r.ot || r.id || "existente") + ")");
+      }
+    });
+  }
+
+  // También se detectan duplicados dentro del propio archivo antes de insertarlo.
+  (importacionWanka.filas || []).forEach(function(otra, otroIndice){
+    if(otroIndice >= indice) return;
+    if(fila.tipo === "Taller" && otra.tipo === "Taller" && fila.ot && otra.ot){
+      const mismaOT = analizarDuplicados([ {ot:otra.ot, placa:otra.placa, vin:otra.vin, id:"fila " + (otroIndice+1)} ], {ot:fila.ot});
+      if(mismaOT.length) alertas.push("OT repetida dentro del Excel: fila " + (otroIndice+1));
+    }
+    if(fila.fecha && otra.fecha && fila.fecha === otra.fecha){
+      const identidad = identidadCoincideImportacionWanka(fila,otra);
+      if(identidad){
+        const otrosServicios = new Set(serviciosNormalizadosFilaImportacionWanka(otra));
+        const cruza = Array.from(idsServicio).some(function(nombre){ return otrosServicios.has(nombre); });
+        if(cruza) alertas.push("Posible duplicado dentro del Excel: misma " + identidad + ", fecha y servicio de la fila " + (otroIndice+1));
+      }
+    }
+  });
+  return Array.from(new Set(alertas));
+}
+
+function validarFilaImportacionWanka(fila){
+  const errores = [];
+  if(!fila.fecha) errores.push("Fecha vacía o no reconocida");
+  const marcasValidas = obtenerMarcaOpcionesImportacionWanka();
+  if(!fila.marca) errores.push("Falta la marca");
+  else if(!marcasValidas.some(function(m){ return normalizarTexto(m) === normalizarTexto(fila.marca); })) errores.push("La marca no coincide con el listado; corrígela");
+  if(fila.tipo === "Nuevo" && !fila.vin) errores.push("Para tipo Nuevo se requiere VIN");
+  if(fila.tipo === "Taller" && !(fila.placa || fila.ot)) errores.push("Para tipo Taller indica placa u OT");
+  if(!fila.servicios.length) errores.push("Falta el servicio");
+  if(fila.servicios.some(function(s){ return !s.id; })) errores.push("Hay servicios sin coincidencia en el catálogo");
+  const ids = fila.servicios.filter(function(s){ return s.id; }).map(function(s){ return s.id; });
+  if(new Set(ids).size !== ids.length) errores.push("Hay servicios repetidos en esta fila");
+  return errores;
+}
+
+async function analizarPrevisualizacionImportacionWanka(){
+  try{
+    if(!Array.isArray(serviciosWankamotors) || !serviciosWankamotors.length){
+      mostrarEstadoImportacionWanka("Cargando el catálogo de servicios de Wankamotors...", "info");
+      await cargarServiciosWankamotors();
+    }
+    CAMPOS_IMPORTACION_WANKA.forEach(function(campo){
+      const el = document.getElementById("mapImportWanka_" + campo.id);
+      importacionWanka.mapeo[campo.id] = el ? el.value : "";
+    });
+    if(importacionWanka.mapeo.fecha === "" || importacionWanka.mapeo.marca === "" || importacionWanka.mapeo.servicios === ""){
+      mostrarEstadoImportacionWanka("Asigna al menos las columnas Fecha de lavado, Marca y Servicio(s). También debe existir placa, VIN u OT en el archivo.", "error");
+      return;
+    }
+    const tieneIdentificador = ["placa","vin","ot"].some(function(k){ return importacionWanka.mapeo[k] !== ""; });
+    if(!tieneIdentificador){
+      mostrarEstadoImportacionWanka("No se detectó una columna Placa, VIN u OT. Asigna una de ellas antes de continuar.", "error");
+      return;
+    }
+    mostrarEstadoImportacionWanka("Analizando filas y comprobando coincidencias con los registros actuales de Supabase...", "info");
+    importacionWanka.filas = importacionWanka.filasCrudas.map(crearFilaImportacionWanka);
+    importacionWanka.registrosExistentes = await obtenerTodosLosRegistros();
+    importacionWanka.filas.forEach(function(fila, indice){
+      fila.errores = validarFilaImportacionWanka(fila);
+      fila.alertas = obtenerAlertasDuplicidadImportacionWanka(fila, indice);
+    });
+    importacionWanka.analizado = true;
+    renderizarPrevisualizacionImportacionWanka();
+    const conErrores = importacionWanka.filas.filter(function(r){ return r.errores.length; }).length;
+    const conDuplicados = importacionWanka.filas.filter(function(r){ return r.alertas.length; }).length;
+    mostrarEstadoImportacionWanka("Previsualización lista: " + importacionWanka.filas.length + " fila(s), " + conErrores + " con datos por corregir y " + conDuplicados + " con alerta(s) de posible duplicidad. Todavía no se ha guardado nada en Supabase.", conErrores || conDuplicados ? "warning" : "success");
+  }catch(error){
+    console.error("Error analizando importación:",error);
+    mostrarEstadoImportacionWanka("No se pudo analizar el archivo: " + error.message, "error");
+  }
+}
+
+function opcionesServicioImportacionWanka(seleccionado, textoSinMatch){
+  let html = '<option value="">' + (textoSinMatch ? '⚠️ Corregir: ' + esc(textoSinMatch) : '— Selecciona servicio —') + '</option>';
+  serviciosWankamotors.forEach(function(s){
+    html += '<option value="' + esc(s.id) + '" ' + (String(s.id) === String(seleccionado) ? 'selected' : '') + '>' + esc(s.nombre_servicio) + '</option>';
+  });
+  return html;
+}
+
+function renderizarPrevisualizacionImportacionWanka(){
+  const contenedor = document.getElementById("previsualizacionImportarExcelRegularizacion");
+  if(!contenedor) return;
+  if(!importacionWanka.filas.length){ contenedor.innerHTML = ""; return; }
+  const filasHTML = importacionWanka.filas.map(function(r, indice){
+    const serviciosHTML = r.servicios.map(function(s, si){
+      return '<div class="importar-servicio-fila"><select aria-label="Servicio fila ' + (indice+1) + '" onchange="cambiarServicioImportacionWanka(' + indice + ',' + si + ',this.value)">' + opcionesServicioImportacionWanka(s.id, s.id ? "" : s.textoOriginal) + '</select>' + (r.servicios.length > 1 ? '<button type="button" title="Quitar servicio" onclick="quitarServicioImportacionWanka(' + indice + ',' + si + ')">−</button>' : '') + '</div>';
+    }).join("");
+    const marcaOpciones = obtenerMarcaOpcionesImportacionWanka();
+    let marcasHTML = '<option value="">— Selecciona marca —</option>';
+    if(r.marca && !marcaOpciones.some(function(m){ return normalizarTexto(m) === normalizarTexto(r.marca); })){
+      marcasHTML += '<option value="' + esc(r.marca) + '" selected>' + esc(r.marca) + ' (revisar)</option>';
+    }
+    marcaOpciones.forEach(function(m){ marcasHTML += '<option value="' + esc(m) + '" ' + (normalizarTexto(m) === normalizarTexto(r.marca) ? 'selected' : '') + '>' + esc(m) + '</option>'; });
+    return '<tr>' +
+      '<td><input type="checkbox" aria-label="Incluir fila ' + (indice+1) + '" ' + (r.incluir ? 'checked' : '') + ' onchange="actualizarCampoImportacionWanka(' + indice + ',\'incluir\',this.checked)"></td>' +
+      '<td>' + (indice+1) + '</td>' +
+      '<td class="importar-col-fecha"><input type="date" value="' + esc(r.fecha) + '" onchange="actualizarCampoImportacionWanka(' + indice + ',\'fecha\',this.value)"></td>' +
+      '<td><select onchange="actualizarCampoImportacionWanka(' + indice + ',\'tipo\',this.value)"><option value="Taller" ' + (r.tipo === "Taller" ? 'selected' : '') + '>Taller</option><option value="Nuevo" ' + (r.tipo === "Nuevo" ? 'selected' : '') + '>Nuevo</option></select></td>' +
+      '<td><input type="text" value="' + esc(r.ot) + '" placeholder="OT" oninput="actualizarCampoImportacionWanka(' + indice + ',\'ot\',this.value)"></td>' +
+      '<td><input type="text" value="' + esc(r.placa) + '" placeholder="Placa" oninput="actualizarCampoImportacionWanka(' + indice + ',\'placa\',this.value)"></td>' +
+      '<td><input type="text" value="' + esc(r.vin) + '" placeholder="VIN" oninput="actualizarCampoImportacionWanka(' + indice + ',\'vin\',this.value)"></td>' +
+      '<td class="importar-col-marca"><select onchange="actualizarCampoImportacionWanka(' + indice + ',\'marca\',this.value)">' + marcasHTML + '</select></td>' +
+      '<td class="importar-col-servicios">' + serviciosHTML + '<div class="importar-servicios-acciones"><button type="button" onclick="agregarServicioFilaImportacionWanka(' + indice + ')">＋ Agregar</button></div></td>' +
+      '<td><input type="text" value="' + esc(r.observaciones) + '" placeholder="Opcional" oninput="actualizarCampoImportacionWanka(' + indice + ',\'observaciones\',this.value)"></td>' +
+      '<td><div class="importar-fila-alertas" id="alertasImportacionWanka_' + indice + '">' + renderEstadoFilaImportacionWanka(r) + '</div></td>' +
+    '</tr>';
+  }).join("");
+  contenedor.innerHTML = '<div class="importar-excel-resumen" id="resumenImportacionWanka"></div><div class="importar-excel-tabla-wrap"><table class="importar-excel-tabla"><thead><tr><th>Incluir</th><th>Fila</th><th>Fecha lavado *</th><th>Tipo</th><th>OT</th><th>Placa</th><th>VIN</th><th>Marca *</th><th>Servicio(s) *</th><th>Observaciones</th><th>Revisión</th></tr></thead><tbody>' + filasHTML + '</tbody></table></div><div class="importar-excel-acciones"><button type="button" class="btn btn-secondary" onclick="cancelarPrevisualizacionImportacionWanka()">Cancelar importación</button><button type="button" id="btnConfirmarImportacionWanka" class="btn btn-success" onclick="confirmarImportacionExcelWankamotors()">💾 Importar registros seleccionados</button></div>';
+  actualizarResumenImportacionWanka();
+}
+
+function renderEstadoFilaImportacionWanka(r){
+  let html = "";
+  (r.errores || []).forEach(function(e){ html += '<span class="importar-error">' + esc(e) + '</span>'; });
+  (r.alertas || []).forEach(function(a){ html += '<span class="importar-alerta">⚠️ ' + esc(a) + '</span>'; });
+  if(!html) html = '<span class="importar-ok">✓ Lista para importar</span>';
+  return html;
+}
+
+function actualizarResumenImportacionWanka(){
+  const el = document.getElementById("resumenImportacionWanka");
+  if(!el) return;
+  const incluidas = importacionWanka.filas.filter(function(r){ return r.incluir; });
+  const errores = incluidas.filter(function(r){ return validarFilaImportacionWanka(r).length; }).length;
+  const duplicados = incluidas.filter(function(r){ return r.alertas.length; }).length;
+  el.innerHTML = '<span>Filas leídas: ' + importacionWanka.filas.length + '</span><span>Seleccionadas: ' + incluidas.length + '</span><span>Por corregir: ' + errores + '</span><span>Alertas de duplicidad: ' + duplicados + '</span>';
+  const boton = document.getElementById("btnConfirmarImportacionWanka");
+  if(boton) boton.disabled = !incluidas.length || errores > 0 || importacionWanka.guardando;
+}
+
+function actualizarCampoImportacionWanka(indice, campo, valor){
+  const fila = importacionWanka.filas[indice];
+  if(!fila) return;
+  fila[campo] = campo === "placa" || campo === "vin" || campo === "ot" ? String(valor || "").toUpperCase() : valor;
+  importacionWanka.filas.forEach(function(r,i){
+    r.errores = validarFilaImportacionWanka(r);
+    r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+    const estado = document.getElementById("alertasImportacionWanka_" + i);
+    if(estado) estado.innerHTML = renderEstadoFilaImportacionWanka(r);
+  });
+  actualizarResumenImportacionWanka();
+}
+
+function cambiarServicioImportacionWanka(indice, servicioIndice, id){
+  const fila = importacionWanka.filas[indice];
+  if(!fila || !fila.servicios[servicioIndice]) return;
+  const servicio = serviciosWankamotors.find(function(s){ return String(s.id) === String(id); });
+  fila.servicios[servicioIndice].id = servicio ? String(servicio.id) : "";
+  fila.servicios[servicioIndice].nombre = servicio ? servicio.nombre_servicio : "";
+  fila.servicios[servicioIndice].textoOriginal = servicio ? servicio.nombre_servicio : fila.servicios[servicioIndice].textoOriginal;
+  importacionWanka.filas.forEach(function(r,i){
+    r.errores = validarFilaImportacionWanka(r);
+    r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+  });
+  renderizarPrevisualizacionImportacionWanka();
+}
+
+function agregarServicioFilaImportacionWanka(indice){
+  const fila = importacionWanka.filas[indice];
+  if(!fila) return;
+  fila.servicios.push({id:"", textoOriginal:"", nombre:""});
+  importacionWanka.filas.forEach(function(r,i){
+    r.errores = validarFilaImportacionWanka(r);
+    r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+  });
+  renderizarPrevisualizacionImportacionWanka();
+}
+
+function quitarServicioImportacionWanka(indice, servicioIndice){
+  const fila = importacionWanka.filas[indice];
+  if(!fila || fila.servicios.length <= 1) return;
+  fila.servicios.splice(servicioIndice,1);
+  importacionWanka.filas.forEach(function(r,i){
+    r.errores = validarFilaImportacionWanka(r);
+    r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+  });
+  renderizarPrevisualizacionImportacionWanka();
+}
+
+function cancelarPrevisualizacionImportacionWanka(){
+  if(!confirm("¿Deseas descartar la previsualización de este archivo? Todavía no se ha guardado ningún registro.")) return;
+  importacionWanka.filas = [];
+  importacionWanka.filasCrudas = [];
+  importacionWanka.registrosExistentes = [];
+  importacionWanka.analizado = false;
+  const input = document.getElementById("archivoImportarExcelRegularizacion");
+  if(input) input.value = "";
+  document.getElementById("mapeoImportarExcelRegularizacion").style.display = "none";
+  document.getElementById("mapeoImportarExcelRegularizacion").innerHTML = "";
+  document.getElementById("previsualizacionImportarExcelRegularizacion").innerHTML = "";
+  mostrarEstadoImportacionWanka("Puedes seleccionar otro archivo para iniciar una nueva importación.","info");
+}
+
+function crearIdImportacionWanka(){
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
+}
+
+async function confirmarImportacionExcelWankamotors(){
+  if(importacionWanka.guardando) return;
+  importacionWanka.guardando = true;
+  const botonInicio = document.getElementById("btnConfirmarImportacionWanka");
+  if(botonInicio){ botonInicio.disabled = true; botonInicio.textContent = "⏳ Revisando..."; }
+  const liberarBloqueoImportacion = function(){
+    importacionWanka.guardando = false;
+    const btn = document.getElementById("btnConfirmarImportacionWanka");
+    if(btn){ btn.textContent = "💾 Importar registros seleccionados"; }
+    actualizarResumenImportacionWanka();
+  };
+  const incluidas = importacionWanka.filas.filter(function(r){ return r.incluir; });
+  if(!incluidas.length){ mostrarEstadoImportacionWanka("Selecciona al menos una fila para importar.","error"); liberarBloqueoImportacion(); return; }
+  incluidas.forEach(function(r){ r.errores = validarFilaImportacionWanka(r); });
+  const invalidas = incluidas.filter(function(r){ return r.errores.length; });
+  if(invalidas.length){
+    mostrarEstadoImportacionWanka("Hay " + invalidas.length + " fila(s) seleccionada(s) con errores. Corrige los campos marcados o desmarca esas filas.","error");
+    renderizarPrevisualizacionImportacionWanka();
+    liberarBloqueoImportacion();
+    return;
+  }
+  // Segunda comprobación justo antes de guardar para detectar registros creados
+  // después de la previsualización inicial.
+  try{
+    mostrarEstadoImportacionWanka("Comprobando nuevamente posibles duplicados antes de guardar...", "info");
+    importacionWanka.registrosExistentes = await obtenerTodosLosRegistros();
+    importacionWanka.filas.forEach(function(r,i){
+      r.errores = validarFilaImportacionWanka(r);
+      r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+    });
+    renderizarPrevisualizacionImportacionWanka();
+    const invalidasActualizadas = incluidas.filter(function(r){ return validarFilaImportacionWanka(r).length; });
+    if(invalidasActualizadas.length){
+      mostrarEstadoImportacionWanka("La revisión actual encontró datos que necesitan corrección. Corrige las filas marcadas antes de guardar.","error");
+      return;
+    }
+  }catch(errorVerificacion){
+    mostrarEstadoImportacionWanka("No se pudo actualizar la revisión de duplicados. Por seguridad, no se importó nada: " + errorVerificacion.message,"error");
+    liberarBloqueoImportacion();
+    return;
+  }
+  const duplicadas = incluidas.filter(function(r){ return r.alertas.length; });
+  if(duplicadas.length){
+    const continuar = confirm("Se detectaron " + duplicadas.length + " fila(s) con alerta(s) de posible duplicidad. Revisa las advertencias en la previsualización.\n\nLa placa repetida por sí sola no se considera duplicado. ¿Deseas importar de todos modos las filas seleccionadas?");
+    if(!continuar){ liberarBloqueoImportacion(); return; }
+  }else if(!confirm("Se importarán " + incluidas.length + " registro(s) como Finalizado, con fecha de lavado y servicios seleccionados. ¿Deseas continuar?")){
+    liberarBloqueoImportacion();
+    return;
+  }
+
+  const boton = document.getElementById("btnConfirmarImportacionWanka");
+  if(boton){ boton.disabled = true; boton.textContent = "⏳ Importando..."; }
+  mostrarEstadoImportacionWanka("Guardando " + incluidas.length + " registro(s) en Supabase...", "info");
+
+  try{
+    const payload = incluidas.map(function(r){
+      const servicios = r.servicios.map(function(x){
+        return serviciosWankamotors.find(function(s){ return String(s.id) === String(x.id); });
+      }).filter(Boolean);
+      const importes = calcularTotalesServiciosRegistro(servicios.map(function(s){
+        return {id:s.id,nombre:s.nombre_servicio,precioSinIgv:Number(s.precio_sin_igv || 0)};
+      }));
+      const hora = new Date(r.fecha + "T11:00:00-05:00").toISOString();
+      return {
+        id:crearIdImportacionWanka(),
+        tipo:r.tipo,
+        ot:r.tipo === "Taller" ? normalizarValorInterno(r.ot) : "",
+        placa:r.tipo === "Taller" && r.placa ? normalizarValorInterno(r.placa) : "",
+        vin:r.tipo === "Nuevo" && r.vin ? normalizarValorInterno(r.vin) : "",
+        marca:r.marca,
+        modelo:"",
+        servicio:servicios.map(function(s){ return s.nombre_servicio; }).join(" + "),
+        servicio_id:servicios.length === 1 ? servicios[0].id : null,
+        precio_sin_igv:importes.sinIgv,
+        igv:importes.igv,
+        precio_con_igv:importes.conIgv,
+        facturado:false,
+        fecha_facturacion:null,
+        estado:"Finalizado",
+        hora_inicio_lavado:hora,
+        hora_salida:hora,
+        observaciones:r.observaciones || "",
+        observaciones_finales:"Registro regularizado por importación Excel",
+        foto_ingreso:"",
+        foto_final:"",
+        foto_ot:"",
+        foto_vin:""
+      };
+    });
+
+    const respuesta = await fetch(SUPABASE_URL + "/rest/v1/vehiculos_wankamotors", {
+      method:"POST",
+      headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer " + SUPABASE_KEY,
+        "Content-Type":"application/json",
+        "Prefer":"return=minimal"
+      },
+      body:JSON.stringify(payload),
+      cache:"no-store"
+    });
+    if(!respuesta.ok){
+      const texto = await respuesta.text();
+      throw new Error("Supabase HTTP " + respuesta.status + (texto ? ": " + texto : ""));
+    }
+
+    mostrarEstadoImportacionWanka("¡Importación completada! Se guardaron " + payload.length + " registro(s) en Supabase. Se registraron como Finalizado y quedaron disponibles para facturación.","success");
+    const panelPreview = document.getElementById("previsualizacionImportarExcelRegularizacion");
+    if(panelPreview) panelPreview.innerHTML = '<div class="importar-excel-estado success">✅ Se guardaron correctamente ' + payload.length + ' registro(s). Puedes cargar otro archivo o cerrar este panel.</div>';
+    importacionWanka.filas = [];
+    importacionWanka.filasCrudas = [];
+    importacionWanka.registrosExistentes = [];
+    importacionWanka.analizado = false;
+    const input = document.getElementById("archivoImportarExcelRegularizacion");
+    if(input) input.value = "";
+    try{ await cargarDatos(); }catch(e){ console.warn("Importación completada; no se pudo refrescar la pantalla:",e); }
+    try{
+      if(typeof buscarRegistroPasado === "function" && document.getElementById("buscarPasado").value.trim()) await buscarRegistroPasado();
+    }catch(e){ console.warn("Importación completada; no se pudo actualizar resultados de regularización:",e); }
+  }catch(error){
+    console.error("Error importando Excel de regularizaciones:",error);
+    mostrarEstadoImportacionWanka("No se pudo completar la importación. Supabase no confirmó el guardado: " + error.message,"error");
+  }finally{
+    liberarBloqueoImportacion();
+  }
+}
+
+function descargarPlantillaImportacionWankamotors(){
+  if(typeof XLSX === "undefined"){
+    mostrarAlerta("No se pudo cargar el generador de Excel. Verifica tu conexión a Internet.","error");
+    return;
+  }
+  const datos = [
+    ["FECHA DE LAVADO","MARCA","PLACA","VIN","OT","SERVICIOS","TIPO","OBSERVACIONES"],
+    ["01/12/2026","Toyota","ABC123","","OT9/1234/2026","Lavado básico + Encerado","Taller","Ejemplo: servicio atendido"],
+    ["02/12/2026","Jeep","","1C4XXXXXXXXXXXXXX","","Lavado de salón (Camioneta); Lavado de Chasis","Nuevo","Ejemplo: segundo servicio"]
+  ];
+  const hoja = XLSX.utils.aoa_to_sheet(datos);
+  hoja["!cols"] = [{wch:18},{wch:16},{wch:14},{wch:22},{wch:20},{wch:42},{wch:14},{wch:35}];
+  const libro = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(libro,hoja,"Regularizaciones");
+  XLSX.writeFile(libro,"Plantilla_Importacion_Wankamotors.xlsx");
+}
 
 /* =====================================================
    AGREGAR REGISTROS PASADOS
