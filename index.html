@@ -1667,6 +1667,16 @@ th.col-vin {
 .importar-excel-mapeo select{font-size:13px;padding:8px;}
 .importar-excel-resumen{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;}
 .importar-excel-resumen span{padding:7px 10px;border:1px solid #dbe3ee;border-radius:8px;background:#fff;font-size:12px;font-weight:700;color:#334155;}
+.importar-seleccion-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 10px;padding:10px;border:1px solid #dbe3ee;border-radius:9px;background:#fff;}
+.importar-seleccion-grupo{display:flex;gap:7px;align-items:center;flex-wrap:wrap;}
+.importar-seleccion-btn{border:1px solid #cbd5e1;border-radius:7px;padding:8px 10px;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;cursor:pointer;}
+.importar-seleccion-btn:hover{background:#eef2f7;border-color:#94a3b8;}
+.importar-seleccion-btn.limpio{background:#ecfdf5;border-color:#86efac;color:#166534;}
+.importar-seleccion-btn.alerta{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
+.importar-seleccion-btn.neutro{background:#f1f5f9;color:#475569;}
+.importar-vista-label{margin:4px 0 7px;color:#475569;font-size:12px;font-weight:700;}
+.importar-vista-aviso{margin:0 0 9px;padding:8px 10px;border:1px solid #bfdbfe;border-radius:7px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.45;}
+.importar-vista-vacia{padding:24px;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;background:#fff;color:#64748b;font-size:13px;}
 .importar-excel-tabla-wrap{max-width:100%;overflow:auto;border:1px solid #dbe3ee;border-radius:9px;background:#fff;}
 .importar-excel-tabla{width:100%;min-width:1320px;border-collapse:collapse;font-size:12px;}
 .importar-excel-tabla th{position:sticky;top:0;z-index:2;background:#eaf1fb;color:#1e293b;white-space:nowrap;}
@@ -4949,7 +4959,9 @@ let importacionWanka = {
   filas: [],
   registrosExistentes: [],
   analizado: false,
-  guardando: false
+  guardando: false,
+  vista: "todas",
+  importadosAcumulados: 0
 };
 
 const CAMPOS_IMPORTACION_WANKA = [
@@ -5003,6 +5015,18 @@ function detectarMapeoImportacionWanka(encabezados){
 
 async function leerArchivoImportacionWankamotors(archivo){
   if(!archivo) return;
+  if(importacionWanka.analizado && importacionWanka.filas && importacionWanka.filas.length){
+    const pendientes = importacionWanka.filas.length;
+    const guardados = Number(importacionWanka.importadosAcumulados || 0);
+    const mensaje = guardados > 0
+      ? "Todavía tienes " + pendientes + " fila(s) pendientes del Excel anterior y ya se guardaron " + guardados + " registro(s). Si cargas otro archivo, se descartará la revisión pendiente (los registros ya guardados se conservan). ¿Deseas continuar?"
+      : "Ya tienes " + pendientes + " fila(s) en revisión. Si cargas otro archivo, se descartará esa previsualización, que aún no se ha guardado. ¿Deseas continuar?";
+    if(!confirm(mensaje)){
+      const selector = document.getElementById("archivoImportarExcelRegularizacion");
+      if(selector) selector.value = "";
+      return;
+    }
+  }
   if(typeof XLSX === "undefined"){
     mostrarEstadoImportacionWanka("No se pudo cargar el lector de Excel. Verifica tu conexión a Internet y vuelve a intentarlo.", "error");
     return;
@@ -5052,7 +5076,9 @@ async function leerArchivoImportacionWankamotors(archivo){
       filas: [],
       registrosExistentes: [],
       analizado: false,
-      guardando: false
+      guardando: false,
+      vista: "todas",
+      importadosAcumulados: 0
     };
     renderizarMapeoImportacionWanka();
     mostrarEstadoImportacionWanka("Archivo leído: " + archivo.name + ". Se detectaron " + filas.length + " fila(s). Revisa las columnas y pulsa «Analizar y previsualizar».", "success");
@@ -5298,16 +5324,17 @@ function obtenerAlertasDuplicidadImportacionWanka(fila, indice){
   // También se detectan duplicados dentro del propio archivo antes de insertarlo.
   (importacionWanka.filas || []).forEach(function(otra, otroIndice){
     if(otroIndice >= indice) return;
+    const numeroOtraFila = Number.isFinite(Number(otra.indice)) ? Number(otra.indice) + 1 : otroIndice + 1;
     if(fila.tipo === "Taller" && otra.tipo === "Taller" && fila.ot && otra.ot){
-      const mismaOT = analizarDuplicados([ {ot:otra.ot, placa:otra.placa, vin:otra.vin, id:"fila " + (otroIndice+1)} ], {ot:fila.ot});
-      if(mismaOT.length) alertas.push("OT repetida dentro del Excel: fila " + (otroIndice+1));
+      const mismaOT = analizarDuplicados([ {ot:otra.ot, placa:otra.placa, vin:otra.vin, id:"fila " + numeroOtraFila} ], {ot:fila.ot});
+      if(mismaOT.length) alertas.push("OT repetida dentro del Excel: fila " + numeroOtraFila);
     }
     if(fila.fecha && otra.fecha && fila.fecha === otra.fecha){
       const identidad = identidadCoincideImportacionWanka(fila,otra);
       if(identidad){
         const otrosServicios = new Set(serviciosNormalizadosFilaImportacionWanka(otra));
         const cruza = Array.from(idsServicio).some(function(nombre){ return otrosServicios.has(nombre); });
-        if(cruza) alertas.push("Posible duplicado dentro del Excel: misma " + identidad + ", fecha y servicio de la fila " + (otroIndice+1));
+        if(cruza) alertas.push("Posible duplicado dentro del Excel: misma " + identidad + ", fecha y servicio de la fila " + numeroOtraFila);
       }
     }
   });
@@ -5331,6 +5358,10 @@ function validarFilaImportacionWanka(fila){
 
 async function analizarPrevisualizacionImportacionWanka(){
   try{
+    if(!importacionWanka.filasCrudas.length && importacionWanka.filas.length){
+      mostrarEstadoImportacionWanka("Quedan filas pendientes de revisión del archivo anterior. Corrige o importa esas filas antes de iniciar otro análisis.", "warning");
+      return;
+    }
     if(!Array.isArray(serviciosWankamotors) || !serviciosWankamotors.length){
       mostrarEstadoImportacionWanka("Cargando el catálogo de servicios de Wankamotors...", "info");
       await cargarServiciosWankamotors();
@@ -5349,11 +5380,15 @@ async function analizarPrevisualizacionImportacionWanka(){
       return;
     }
     mostrarEstadoImportacionWanka("Analizando filas y comprobando coincidencias con los registros actuales de Supabase...", "info");
+    importacionWanka.vista = "todas";
     importacionWanka.filas = importacionWanka.filasCrudas.map(crearFilaImportacionWanka);
     importacionWanka.registrosExistentes = await obtenerTodosLosRegistros();
     importacionWanka.filas.forEach(function(fila, indice){
       fila.errores = validarFilaImportacionWanka(fila);
       fila.alertas = obtenerAlertasDuplicidadImportacionWanka(fila, indice);
+      // Por seguridad, las filas con alertas comienzan desmarcadas.
+      // Las filas limpias quedan seleccionadas para una primera importación controlada.
+      fila.incluir = !fila.alertas.length;
     });
     importacionWanka.analizado = true;
     renderizarPrevisualizacionImportacionWanka();
@@ -5378,7 +5413,20 @@ function renderizarPrevisualizacionImportacionWanka(){
   const contenedor = document.getElementById("previsualizacionImportarExcelRegularizacion");
   if(!contenedor) return;
   if(!importacionWanka.filas.length){ contenedor.innerHTML = ""; return; }
-  const filasHTML = importacionWanka.filas.map(function(r, indice){
+
+  // La vista de revisión no modifica qué filas están marcadas para importar.
+  const filasVisibles = importacionWanka.filas
+    .map(function(r, indice){ return {fila:r, indice:indice}; })
+    .filter(function(item){
+      if(importacionWanka.vista === "duplicadas") return item.fila.alertas && item.fila.alertas.length > 0;
+      if(importacionWanka.vista === "sinDuplicados") return !item.fila.alertas || item.fila.alertas.length === 0;
+      return true;
+    });
+
+  const filasHTML = filasVisibles.map(function(item){
+    const r = item.fila;
+    const indice = item.indice; // índice actual para callbacks
+    const numeroFilaExcel = Number.isFinite(Number(r.indice)) ? Number(r.indice) + 1 : indice + 1;
     const serviciosHTML = r.servicios.map(function(s, si){
       return '<div class="importar-servicio-fila"><select aria-label="Servicio fila ' + (indice+1) + '" onchange="cambiarServicioImportacionWanka(' + indice + ',' + si + ',this.value)">' + opcionesServicioImportacionWanka(s.id, s.id ? "" : s.textoOriginal) + '</select>' + (r.servicios.length > 1 ? '<button type="button" title="Quitar servicio" onclick="quitarServicioImportacionWanka(' + indice + ',' + si + ')">−</button>' : '') + '</div>';
     }).join("");
@@ -5390,7 +5438,7 @@ function renderizarPrevisualizacionImportacionWanka(){
     marcaOpciones.forEach(function(m){ marcasHTML += '<option value="' + esc(m) + '" ' + (normalizarTexto(m) === normalizarTexto(r.marca) ? 'selected' : '') + '>' + esc(m) + '</option>'; });
     return '<tr>' +
       '<td><input type="checkbox" aria-label="Incluir fila ' + (indice+1) + '" ' + (r.incluir ? 'checked' : '') + ' onchange="actualizarCampoImportacionWanka(' + indice + ',\'incluir\',this.checked)"></td>' +
-      '<td>' + (indice+1) + '</td>' +
+      '<td>' + numeroFilaExcel + '</td>' +
       '<td class="importar-col-fecha"><input type="date" value="' + esc(r.fecha) + '" onchange="actualizarCampoImportacionWanka(' + indice + ',\'fecha\',this.value)"></td>' +
       '<td><select onchange="actualizarCampoImportacionWanka(' + indice + ',\'tipo\',this.value)"><option value="Taller" ' + (r.tipo === "Taller" ? 'selected' : '') + '>Taller</option><option value="Nuevo" ' + (r.tipo === "Nuevo" ? 'selected' : '') + '>Nuevo</option></select></td>' +
       '<td><input type="text" value="' + esc(r.ot) + '" placeholder="OT" oninput="actualizarCampoImportacionWanka(' + indice + ',\'ot\',this.value)"></td>' +
@@ -5402,8 +5450,57 @@ function renderizarPrevisualizacionImportacionWanka(){
       '<td><div class="importar-fila-alertas" id="alertasImportacionWanka_' + indice + '">' + renderEstadoFilaImportacionWanka(r) + '</div></td>' +
     '</tr>';
   }).join("");
-  contenedor.innerHTML = '<div class="importar-excel-resumen" id="resumenImportacionWanka"></div><div class="importar-excel-tabla-wrap"><table class="importar-excel-tabla"><thead><tr><th>Incluir</th><th>Fila</th><th>Fecha lavado *</th><th>Tipo</th><th>OT</th><th>Placa</th><th>VIN</th><th>Marca *</th><th>Servicio(s) *</th><th>Observaciones</th><th>Revisión</th></tr></thead><tbody>' + filasHTML + '</tbody></table></div><div class="importar-excel-acciones"><button type="button" class="btn btn-secondary" onclick="cancelarPrevisualizacionImportacionWanka()">Cancelar importación</button><button type="button" id="btnConfirmarImportacionWanka" class="btn btn-success" onclick="confirmarImportacionExcelWankamotors()">💾 Importar registros seleccionados</button></div>';
+  const totalDuplicadas = importacionWanka.filas.filter(function(r){ return r.alertas && r.alertas.length; }).length;
+  const vistaLabel = importacionWanka.vista === "duplicadas" ? "Mostrando solo posibles duplicados" : (importacionWanka.vista === "sinDuplicados" ? "Mostrando solo filas sin alertas" : "Mostrando todas las filas");
+  const avisoVista = importacionWanka.vista === "duplicadas"
+    ? '<div class="importar-vista-aviso">👁 Estás revisando las filas con alertas. Esta vista no cambia las casillas de inclusión ni importa registros.</div>'
+    : (importacionWanka.vista === "sinDuplicados" ? '<div class="importar-vista-aviso">✓ Se muestran únicamente filas que no tienen alertas de duplicidad. Las filas ocultas siguen disponibles en «Mostrar todas».</div>' : '');
+
+  contenedor.innerHTML =
+    '<div class="importar-excel-resumen" id="resumenImportacionWanka"></div>' +
+    '<div class="importar-seleccion-toolbar">' +
+      '<div class="importar-seleccion-grupo">' +
+        '<button type="button" class="importar-seleccion-btn limpio" onclick="seleccionarFilasSinAlertasImportacionWanka()">✓ Seleccionar sin duplicados</button>' +
+        '<button type="button" class="importar-seleccion-btn alerta" onclick="seleccionarFilasConAlertasImportacionWanka()">⚠ Seleccionar con duplicados</button>' +
+      '</div>' +
+      '<div class="importar-seleccion-grupo">' +
+        '<button type="button" class="importar-seleccion-btn" onclick="filtrarVistaImportacionWanka(&quot;duplicadas&quot;)">👁 Ver solo duplicados (' + totalDuplicadas + ')</button>' +
+        '<button type="button" class="importar-seleccion-btn" onclick="filtrarVistaImportacionWanka(&quot;sinDuplicados&quot;)">Ver sin alertas</button>' +
+        '<button type="button" class="importar-seleccion-btn" onclick="filtrarVistaImportacionWanka(&quot;todas&quot;)">Mostrar todas</button>' +
+        '<button type="button" class="importar-seleccion-btn neutro" onclick="limpiarSeleccionImportacionWanka()">Desmarcar todas</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="importar-vista-label">' + vistaLabel + '</div>' + avisoVista +
+    (filasHTML ? '<div class="importar-excel-tabla-wrap"><table class="importar-excel-tabla"><thead><tr><th>Incluir</th><th>Fila</th><th>Fecha lavado *</th><th>Tipo</th><th>OT</th><th>Placa</th><th>VIN</th><th>Marca *</th><th>Servicio(s) *</th><th>Observaciones</th><th>Revisión</th></tr></thead><tbody>' + filasHTML + '</tbody></table></div>' : '<div class="importar-vista-vacia">No hay filas en esta categoría.</div>') +
+    '<div class="importar-excel-acciones"><button type="button" class="btn btn-secondary" onclick="cancelarPrevisualizacionImportacionWanka()">Cancelar importación</button><button type="button" id="btnConfirmarImportacionWanka" class="btn btn-success" onclick="confirmarImportacionExcelWankamotors()">💾 Importar registros seleccionados</button></div>';
   actualizarResumenImportacionWanka();
+}
+
+function seleccionarFilasSinAlertasImportacionWanka(){
+  importacionWanka.filas.forEach(function(r){ r.incluir = !(r.alertas && r.alertas.length); });
+  importacionWanka.vista = "sinDuplicados";
+  renderizarPrevisualizacionImportacionWanka();
+  const cantidad = importacionWanka.filas.filter(function(r){ return r.incluir; }).length;
+  mostrarEstadoImportacionWanka('Se seleccionaron ' + cantidad + ' fila(s) sin alertas de duplicidad. Las filas con alertas quedaron desmarcadas y puedes revisarlas con «Ver solo duplicados».', 'success');
+}
+
+function seleccionarFilasConAlertasImportacionWanka(){
+  importacionWanka.filas.forEach(function(r){ r.incluir = !!(r.alertas && r.alertas.length); });
+  importacionWanka.vista = "duplicadas";
+  renderizarPrevisualizacionImportacionWanka();
+  const cantidad = importacionWanka.filas.filter(function(r){ return r.incluir; }).length;
+  mostrarEstadoImportacionWanka('Se seleccionaron ' + cantidad + ' fila(s) con alertas. Revísalas antes de importar; el sistema volverá a advertirlo al confirmar.', 'warning');
+}
+
+function filtrarVistaImportacionWanka(vista){
+  importacionWanka.vista = ["todas","duplicadas","sinDuplicados"].includes(vista) ? vista : "todas";
+  renderizarPrevisualizacionImportacionWanka();
+}
+
+function limpiarSeleccionImportacionWanka(){
+  importacionWanka.filas.forEach(function(r){ r.incluir = false; });
+  renderizarPrevisualizacionImportacionWanka();
+  mostrarEstadoImportacionWanka('Se desmarcaron todas las filas. Puedes seleccionar el grupo que quieras revisar o importar.', 'info');
 }
 
 function renderEstadoFilaImportacionWanka(r){
@@ -5419,8 +5516,9 @@ function actualizarResumenImportacionWanka(){
   if(!el) return;
   const incluidas = importacionWanka.filas.filter(function(r){ return r.incluir; });
   const errores = incluidas.filter(function(r){ return validarFilaImportacionWanka(r).length; }).length;
-  const duplicados = incluidas.filter(function(r){ return r.alertas.length; }).length;
-  el.innerHTML = '<span>Filas leídas: ' + importacionWanka.filas.length + '</span><span>Seleccionadas: ' + incluidas.length + '</span><span>Por corregir: ' + errores + '</span><span>Alertas de duplicidad: ' + duplicados + '</span>';
+  const duplicadosTotales = importacionWanka.filas.filter(function(r){ return r.alertas && r.alertas.length; }).length;
+  const duplicadosSeleccionados = incluidas.filter(function(r){ return r.alertas && r.alertas.length; }).length;
+  el.innerHTML = '<span>Filas leídas: ' + importacionWanka.filas.length + '</span><span>Seleccionadas: ' + incluidas.length + '</span><span>Por corregir: ' + errores + '</span><span>Duplicados detectados: ' + duplicadosTotales + '</span><span>Seleccionados con alerta: ' + duplicadosSeleccionados + '</span>';
   const boton = document.getElementById("btnConfirmarImportacionWanka");
   if(boton) boton.disabled = !incluidas.length || errores > 0 || importacionWanka.guardando;
 }
@@ -5475,11 +5573,18 @@ function quitarServicioImportacionWanka(indice, servicioIndice){
 }
 
 function cancelarPrevisualizacionImportacionWanka(){
-  if(!confirm("¿Deseas descartar la previsualización de este archivo? Todavía no se ha guardado ningún registro.")) return;
+  const guardados = Number(importacionWanka.importadosAcumulados || 0);
+  const pendientes = (importacionWanka.filas || []).length;
+  const mensaje = guardados > 0
+    ? "¿Deseas descartar las " + pendientes + " fila(s) que todavía están pendientes de revisión? Ya se importaron " + guardados + " registro(s); esos registros guardados NO se eliminarán de Supabase."
+    : "¿Deseas descartar la previsualización de este archivo? Todavía no se ha guardado ningún registro.";
+  if(!confirm(mensaje)) return;
   importacionWanka.filas = [];
   importacionWanka.filasCrudas = [];
   importacionWanka.registrosExistentes = [];
   importacionWanka.analizado = false;
+  importacionWanka.vista = "todas";
+  importacionWanka.importadosAcumulados = 0;
   const input = document.getElementById("archivoImportarExcelRegularizacion");
   if(input) input.value = "";
   document.getElementById("mapeoImportarExcelRegularizacion").style.display = "none";
@@ -5602,15 +5707,44 @@ async function confirmarImportacionExcelWankamotors(){
       throw new Error("Supabase HTTP " + respuesta.status + (texto ? ": " + texto : ""));
     }
 
-    mostrarEstadoImportacionWanka("¡Importación completada! Se guardaron " + payload.length + " registro(s) en Supabase. Se registraron como Finalizado y quedaron disponibles para facturación.","success");
-    const panelPreview = document.getElementById("previsualizacionImportarExcelRegularizacion");
-    if(panelPreview) panelPreview.innerHTML = '<div class="importar-excel-estado success">✅ Se guardaron correctamente ' + payload.length + ' registro(s). Puedes cargar otro archivo o cerrar este panel.</div>';
-    importacionWanka.filas = [];
+    // Se retiran de la previsualización únicamente las filas que se guardaron.
+    // Las filas no seleccionadas (por ejemplo, las que tenían alertas) permanecen
+    // visibles para poder revisarlas y corregirlas después, sin volver a cargar el Excel.
+    importacionWanka.importadosAcumulados = Number(importacionWanka.importadosAcumulados || 0) + payload.length;
+    const filasPendientes = importacionWanka.filas.filter(function(r){ return !incluidas.includes(r); });
+    importacionWanka.filas = filasPendientes;
+    importacionWanka.filas.forEach(function(r,i){
+      r.incluir = false;
+      r.errores = validarFilaImportacionWanka(r);
+    });
+    importacionWanka.vista = "todas";
     importacionWanka.filasCrudas = [];
-    importacionWanka.registrosExistentes = [];
-    importacionWanka.analizado = false;
+    importacionWanka.analizado = filasPendientes.length > 0;
+
+    try{
+      importacionWanka.registrosExistentes = await obtenerTodosLosRegistros();
+    }catch(errorActualizarDuplicados){
+      console.warn("Se guardó la importación, pero no se pudo actualizar el catálogo de duplicados:",errorActualizarDuplicados);
+    }
+    importacionWanka.filas.forEach(function(r,i){
+      r.alertas = obtenerAlertasDuplicidadImportacionWanka(r,i);
+    });
+
     const input = document.getElementById("archivoImportarExcelRegularizacion");
     if(input) input.value = "";
+
+    if(filasPendientes.length){
+      renderizarPrevisualizacionImportacionWanka();
+      mostrarEstadoImportacionWanka("Importación parcial completada: se guardaron " + payload.length + " registro(s) en este paso (" + importacionWanka.importadosAcumulados + " acumulados). Se conservaron " + filasPendientes.length + " fila(s) no importadas para que puedas revisar las alertas, corregirlas y procesarlas después. Ninguna de esas filas pendientes se ha guardado todavía.","success");
+    }else{
+      const panelPreview = document.getElementById("previsualizacionImportarExcelRegularizacion");
+      if(panelPreview) panelPreview.innerHTML = '<div class="importar-excel-estado success">✅ Se guardaron correctamente ' + payload.length + ' registro(s). No quedan filas pendientes de revisión en este Excel.</div>';
+      mostrarEstadoImportacionWanka("¡Importación completada! Se guardaron " + payload.length + " registro(s) en Supabase. Se registraron como Finalizado y quedaron disponibles para facturación.","success");
+      importacionWanka.registrosExistentes = [];
+      importacionWanka.analizado = false;
+      importacionWanka.importadosAcumulados = 0;
+    }
+
     try{ await cargarDatos(); }catch(e){ console.warn("Importación completada; no se pudo refrescar la pantalla:",e); }
     try{
       if(typeof buscarRegistroPasado === "function" && document.getElementById("buscarPasado").value.trim()) await buscarRegistroPasado();
