@@ -1704,6 +1704,33 @@ th.col-vin {
 @media(max-width:520px){.importar-excel-mapeo{grid-template-columns:1fr;}.regularizar-import-toolbar .btn{width:100%;}}
 </style>
 
+
+<style>
+/* Confirmación visual antes de guardar importaciones Excel */
+.importacion-confirmacion-modal{z-index:1800 !important;background:rgba(15,23,42,.62) !important;backdrop-filter:blur(3px);}
+.importacion-confirmacion-contenido{max-width:520px !important;width:100%;padding:0 !important;border-radius:17px !important;overflow:hidden;box-shadow:0 24px 70px rgba(15,23,42,.32) !important;}
+.importacion-confirmacion-cabecera{display:flex;align-items:center;gap:14px;padding:21px 23px;background:linear-gradient(135deg,#eff6ff,#fff);border-bottom:1px solid #dbeafe;}
+.importacion-confirmacion-icono{width:50px;height:50px;flex:0 0 50px;display:flex;align-items:center;justify-content:center;border-radius:15px;background:#dbeafe;color:#1d4ed8;font-size:26px;}
+.importacion-confirmacion-titulo{margin:0;color:#172554;font-size:20px;line-height:1.25;}
+.importacion-confirmacion-subtitulo{margin:4px 0 0;color:#64748b;font-size:13px;line-height:1.4;}
+.importacion-confirmacion-cuerpo{padding:21px 23px 18px;}
+.importacion-confirmacion-intro{margin:0 0 16px;color:#334155;font-size:14px;line-height:1.55;}
+.importacion-confirmacion-resumen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px;}
+.importacion-confirmacion-dato{padding:12px 13px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;min-width:0;}
+.importacion-confirmacion-dato small{display:block;margin-bottom:5px;color:#64748b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.importacion-confirmacion-dato strong{display:block;color:#0f172a;font-size:21px;line-height:1.2;overflow-wrap:anywhere;}
+.importacion-confirmacion-dato span{display:block;margin-top:3px;color:#64748b;font-size:11px;}
+.importacion-confirmacion-aviso{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.5;}
+.importacion-confirmacion-aviso.alerta{border-color:#fed7aa;background:#fff7ed;color:#9a3412;}
+.importacion-confirmacion-aviso b{font-weight:800;}
+.importacion-confirmacion-ayuda{margin:12px 0 0;color:#64748b;font-size:12px;line-height:1.45;}
+.importacion-confirmacion-acciones{display:flex;justify-content:flex-end;gap:9px;padding:15px 23px 20px;border-top:1px solid #eef2f7;background:#fff;}
+.importacion-confirmacion-acciones .btn{min-width:145px;}
+.importacion-confirmacion-acciones .btn-success{background:#15803d !important;color:#fff !important;}
+.importacion-confirmacion-acciones .btn-success:hover{background:#166534 !important;}
+@media(max-width:520px){.importacion-confirmacion-resumen{grid-template-columns:1fr 1fr}.importacion-confirmacion-acciones{flex-direction:column-reverse}.importacion-confirmacion-acciones .btn{width:100%;}}
+</style>
+
 </head>
 
 <body>
@@ -1985,6 +2012,10 @@ Chevrolet
 
 <option value="Ford">
 Ford
+</option>
+
+<option value="Fiat">
+Fiat
 </option>
 
 <option value="Hyundai">
@@ -2959,6 +2990,7 @@ onclick="buscarRegistroPasado()">
 <option value="Chery">Chery</option>
 <option value="Chevrolet">Chevrolet</option>
 <option value="Ford">Ford</option>
+<option value="Fiat">Fiat</option>
 <option value="Hyundai">Hyundai</option>
 <option value="Jeep">Jeep</option>
 <option value="Jetour">Jetour</option>
@@ -3450,6 +3482,7 @@ id="tablaHistorial">
           <option value="Chery">Chery</option>
           <option value="Chevrolet">Chevrolet</option>
           <option value="Ford">Ford</option>
+<option value="Fiat">Fiat</option>
           <option value="Jeep">Jeep</option>
           <option value="Jetour">Jetour</option>
           <option value="KIA">KIA</option>
@@ -5597,6 +5630,64 @@ function crearIdImportacionWanka(){
   return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
 }
 
+
+let resolverImportacionConfirmacionWanka = null;
+
+function abrirConfirmacionImportacionWanka(cantidad, cantidadDuplicadas){
+  const modal = document.getElementById("modalConfirmarImportacionWanka");
+  if(!modal) return Promise.resolve(window.confirm("Se importarán " + cantidad + " registro(s) como Finalizado. ¿Deseas continuar?"));
+
+  const total = Math.max(0, Number(cantidad) || 0);
+  const duplicados = Math.max(0, Number(cantidadDuplicadas) || 0);
+  document.getElementById("cantidadConfirmarImportacionWanka").textContent = String(total);
+  document.getElementById("duplicadosConfirmarImportacionWanka").textContent = String(duplicados);
+  document.getElementById("textoConfirmarImportacionWanka").textContent =
+    "Estás por importar " + total + " registro(s) como Finalizado. La fecha de término será la misma fecha de lavado.";
+
+  const aviso = document.getElementById("avisoConfirmarImportacionWanka");
+  if(duplicados > 0){
+    aviso.className = "importacion-confirmacion-aviso alerta";
+    aviso.innerHTML = '<span aria-hidden="true">⚠️</span><div>Hay <b>' + duplicados + ' registro(s)</b> seleccionado(s) con alertas de posible duplicidad. Ya fueron revisados en la previsualización. La placa repetida por sí sola no se considera duplicado. ¿Confirmas que deseas continuar?</div>';
+  }else{
+    aviso.className = "importacion-confirmacion-aviso";
+    aviso.innerHTML = '<span aria-hidden="true">ℹ️</span><div>Se usará la fecha de lavado indicada en el Excel y los servicios seleccionados se guardarán según el catálogo de Wankamotors.</div>';
+  }
+
+  modal.classList.add("active");
+  document.body.style.overflow = "hidden";
+  return new Promise(function(resolve){
+    resolverImportacionConfirmacionWanka = resolve;
+    const aceptar = document.getElementById("btnAceptarConfirmarImportacionWanka");
+    if(aceptar) setTimeout(function(){ aceptar.focus(); }, 30);
+  });
+}
+
+function resolverConfirmacionImportacionWanka(continuar){
+  const modal = document.getElementById("modalConfirmarImportacionWanka");
+  if(modal) modal.classList.remove("active");
+  document.body.style.overflow = "";
+  if(resolverImportacionConfirmacionWanka){
+    const resolver = resolverImportacionConfirmacionWanka;
+    resolverImportacionConfirmacionWanka = null;
+    resolver(!!continuar);
+  }
+}
+
+document.addEventListener("keydown", function(event){
+  const modal = document.getElementById("modalConfirmarImportacionWanka");
+  if(!modal || !modal.classList.contains("active")) return;
+  if(event.key === "Escape"){
+    event.preventDefault();
+    resolverConfirmacionImportacionWanka(false);
+  }else if(event.key === "Enter"){
+    const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+    if(tag !== "textarea"){
+      event.preventDefault();
+      resolverConfirmacionImportacionWanka(true);
+    }
+  }
+});
+
 async function confirmarImportacionExcelWankamotors(){
   if(importacionWanka.guardando) return;
   importacionWanka.guardando = true;
@@ -5639,10 +5730,11 @@ async function confirmarImportacionExcelWankamotors(){
     return;
   }
   const duplicadas = incluidas.filter(function(r){ return r.alertas.length; });
-  if(duplicadas.length){
-    const continuar = confirm("Se detectaron " + duplicadas.length + " fila(s) con alerta(s) de posible duplicidad. Revisa las advertencias en la previsualización.\n\nLa placa repetida por sí sola no se considera duplicado. ¿Deseas importar de todos modos las filas seleccionadas?");
-    if(!continuar){ liberarBloqueoImportacion(); return; }
-  }else if(!confirm("Se importarán " + incluidas.length + " registro(s) como Finalizado, con fecha de lavado y servicios seleccionados. ¿Deseas continuar?")){
+  const continuarImportacion = await abrirConfirmacionImportacionWanka(
+    incluidas.length,
+    duplicadas.length
+  );
+  if(!continuarImportacion){
     liberarBloqueoImportacion();
     return;
   }
@@ -12268,6 +12360,43 @@ programarCierreAutomatico1930();
     <div class="duplicado-footer">
       <button type="button" class="duplicado-btn duplicado-btn-cancelar" onclick="resolverModalDuplicado(false)">Cancelar</button>
       <button type="button" class="duplicado-btn duplicado-btn-continuar" onclick="resolverModalDuplicado(true)">Continuar</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="modalConfirmarImportacionWanka" class="modal importacion-confirmacion-modal" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmarImportacionWanka">
+  <div class="modal-content importacion-confirmacion-contenido">
+    <div class="importacion-confirmacion-cabecera">
+      <div class="importacion-confirmacion-icono" aria-hidden="true">📥</div>
+      <div>
+        <h2 id="tituloConfirmarImportacionWanka" class="importacion-confirmacion-titulo">Confirmar importación</h2>
+        <p class="importacion-confirmacion-subtitulo">Revisa el resumen antes de guardar en Supabase</p>
+      </div>
+    </div>
+    <div class="importacion-confirmacion-cuerpo">
+      <p class="importacion-confirmacion-intro" id="textoConfirmarImportacionWanka">Estás por importar los registros seleccionados.</p>
+      <div class="importacion-confirmacion-resumen">
+        <div class="importacion-confirmacion-dato">
+          <small>Registros a importar</small>
+          <strong id="cantidadConfirmarImportacionWanka">0</strong>
+          <span>Se crearán como Finalizado</span>
+        </div>
+        <div class="importacion-confirmacion-dato">
+          <small>Posibles duplicados</small>
+          <strong id="duplicadosConfirmarImportacionWanka">0</strong>
+          <span>Dentro de la selección</span>
+        </div>
+      </div>
+      <div id="avisoConfirmarImportacionWanka" class="importacion-confirmacion-aviso">
+        <span aria-hidden="true">ℹ️</span>
+        <div>Se usará la fecha de lavado indicada en el Excel y los servicios seleccionados se guardarán según el catálogo de Wankamotors.</div>
+      </div>
+      <p class="importacion-confirmacion-ayuda">Esta acción guardará los registros seleccionados en Supabase. Verifica que la selección y los datos sean correctos antes de continuar.</p>
+    </div>
+    <div class="importacion-confirmacion-acciones">
+      <button type="button" class="btn btn-secondary" onclick="resolverConfirmacionImportacionWanka(false)">Volver a revisar</button>
+      <button type="button" id="btnAceptarConfirmarImportacionWanka" class="btn btn-success" onclick="resolverConfirmacionImportacionWanka(true)">✓ Sí, importar registros</button>
     </div>
   </div>
 </div>
